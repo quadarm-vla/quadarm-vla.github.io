@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuadArm-VLA: Shaping Vision-Language-Action Systems for General Quadrupedal Whole-Body Loco-Manipulation</title>
+  <meta name="description" content="QuadArm-VLA discovers whole-body coordination in simulation and adapts vision-language-action models to a structured controller interface for five real-world quadrupedal manipulation tasks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="QuadArm-VLA: Shaping Vision-Language-Action Systems for General Quadrupedal Whole-Body Loco-Manipulation">
+  <meta property="og:description" content="QuadArm-VLA discovers whole-body coordination in simulation and adapts vision-language-action models to a structured controller interface for five real-world quadrupedal manipulation tasks.">
+  <meta property="og:url" content="https://quadarm-vla.github.io/">
+  <meta property="og:image" content="https://quadarm-vla.github.io/images/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://quadarm-vla.github.io/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f6f6ef;
+      --ink: #0c0c0c;
+      --muted: rgba(12, 12, 12, 0.66);
+      --line: rgba(12, 12, 12, 0.16);
+      --font: "Source Serif 4", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    ::selection {
+      background: #797af2;
+      color: #fff;
+    }
+
+    .article-body {
+      padding: 72px 48px 104px;
+    }
+
+    .article-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      width: min(1440px, 100%);
+      margin: 0 auto;
+    }
+
+    .article-shell {
+      width: min(965px, 100%);
+      min-width: 0;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 821px) {
+      .article-layout {
+        grid-template-columns: 176px minmax(0, 1fr);
+        gap: clamp(28px, 3.5vw, 64px);
+        justify-content: center;
+      }
+
+      .article-shell {
+        margin: 0;
+        width: min(965px, 100%);
+      }
+    }
+
+    @media (min-width: 1240px) {
+      .article-layout {
+        --outline-gap: clamp(64px, 6vw, 160px);
+        --sidenote-zone: 320px;
+        width: min(1720px, 100%);
+        grid-template-columns:
+          minmax(var(--sidenote-zone), 1fr)
+          minmax(0, min(965px, calc(100% - 2 * var(--sidenote-zone))))
+          minmax(var(--sidenote-zone), 1fr);
+        column-gap: 0;
+      }
+
+      .article-outline {
+        grid-column: 1;
+        justify-self: end;
+        margin-right: var(--outline-gap);
+        transform: none;
+      }
+
+      .article-shell {
+        grid-column: 2;
+        width: 100%;
+      }
+    }
+
+    .article-outline {
+      position: sticky;
+      top: 48px;
+      align-self: start;
+      min-width: 0;
+      padding-left: 14px;
+      border-left: 1px solid var(--line);
+    }
+
+    .article-outline nav {
+      display: grid;
+      gap: 0;
+    }
+
+    .article-outline a {
+      position: relative;
+      display: block;
+      padding: 9px 0;
+      color: rgba(12, 12, 12, 0.66);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.28;
+      transition: color 160ms ease;
+    }
+
+    .article-outline a[data-level="2"] {
+      padding: 5px 0 5px 12px;
+      color: rgba(12, 12, 12, 0.44);
+      font-size: 13px;
+    }
+
+    .article-outline a::before {
+      position: absolute;
+      top: 50%;
+      left: -15px;
+      width: 1px;
+      height: 0;
+      background: rgba(12, 12, 12, 0.76);
+      content: "";
+      transform: translateY(-50%);
+      transition: height 160ms ease;
+    }
+
+    .article-outline a:hover,
+    .article-outline a:focus-visible,
+    .article-outline a[aria-current="location"] {
+      color: rgba(12, 12, 12, 0.94);
+    }
+
+    .article-outline a:hover::before,
+    .article-outline a:focus-visible::before,
+    .article-outline a[aria-current="location"]::before {
+      height: 20px;
+    }
+
+    .mobile-outline {
+      display: none;
+      margin: 0 0 36px;
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+    }
+
+    .mobile-outline summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .mobile-outline nav {
+      display: grid;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .mobile-outline a {
+      color: rgba(12, 12, 12, 0.72);
+      font-size: 15px;
+      line-height: 1.4;
+      padding: 4px 0;
+    }
+
+    .article-title-block {
+      margin: 0 0 56px;
+      padding-bottom: 34px;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 24px;
+    }
+
+    .article-title-block h1 {
+      max-width: 980px;
+      margin: 0;
+      font-family: var(--font);
+      font-size: clamp(32px, 3.5vw, 46px);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: 0;
+      hyphens: none;
+      overflow-wrap: normal;
+      text-wrap: balance;
+    }
+
+    .article-title-block .project-name {
+      display: inline;
+      font-size: 1em;
+      font-weight: inherit;
+    }
+
+
+    .article-authors span { display: inline-block; }
+    sup { font-size: 0.65em; line-height: 0; }
+
+    .article-title-block .affiliations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      margin: 10px 0 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .article-title-block .author-notes {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .publication-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .publication-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid var(--line);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    a.publication-link:hover,
+    a.publication-link:focus-visible { border-color: var(--ink); }
+    .publication-link[aria-disabled="true"] { color: var(--muted); }
+    .publication-link-primary { background: var(--ink); color: var(--cream); }
+
+    .section-intro { margin-bottom: 26px; }
+    .article-shell section, .demo-case { scroll-margin-top: 24px; }
+    .feature-section { margin-top: 64px; }
+    .feature-section .demo-video { margin-top: 26px; }
+    .article-shell .video-caption {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .article-footer { margin-top: 52px; font-size: 13px; color: var(--muted); }
+    .article-footer a { text-decoration: underline; text-underline-offset: 3px; }
+
+    .article-authors {
+      max-width: 980px;
+      margin-top: 24px;
+      color: rgba(12, 12, 12, 0.84);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .article-shell h2 {
+      margin: 48px 0 30px;
+      font-family: var(--font);
+      font-size: clamp(31px, 2.5vw, 36px);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0;
+      scroll-margin-top: 24px;
+    }
+
+    .article-kicker {
+      margin: 40px 0 12px;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.6;
+      scroll-margin-top: 24px;
+    }
+
+    .demo-case:first-of-type .article-kicker {
+      margin-top: 8px;
+    }
+
+    .article-shell p {
+      margin: 19px 0 0;
+      color: var(--ink);
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .article-shell strong { font-weight: 600; }
+
+    .media-frame {
+      margin: 8px auto 0;
+      width: min(925px, 100%);
+    }
+
+    .media-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: transparent;
+    }
+
+    .media-frame figcaption {
+      margin-top: 16px;
+      color: rgba(12, 12, 12, 0.9);
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .demo-case {
+      margin: 0 0 44px;
+    }
+
+    .demo-section {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .demo-video {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(12, 12, 12, 0.18);
+      background: #000;
+    }
+
+    .demo-video video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      object-fit: contain;
+    }
+
+    .demo-video:fullscreen,
+    .demo-video:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .demo-video:fullscreen video,
+    .demo-video:-webkit-full-screen video {
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .player-fs {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 6px;
+      background: rgba(12, 12, 12, 0.28);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .player-fs:hover,
+    .player-fs:focus-visible,
+    .player-toggle:hover,
+    .player-toggle:focus-visible,
+    .player-speed:hover,
+    .player-speed:focus-visible {
+      background: rgba(12, 12, 12, 0.46);
+      outline: none;
+    }
+
+    .player-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 28px 14px 14px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0));
+      pointer-events: none;
+    }
+
+    .player-toggle,
+    .player-speed {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 3px;
+      background: transparent;
+      color: #fff;
+    }
+
+    .player-toggle,
+    .player-speed {
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .player-speed {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .player-progress {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      margin: 0;
+      accent-color: #fff;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .player-time {
+      flex: 0 0 auto;
+      color: #fff;
+      font: 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .player-status {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      right: 60px;
+      margin: 0;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .demo-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 0;
+    }
+
+    .demo-thumb {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      border: 1px solid rgba(12, 12, 12, 0.16);
+      background: rgba(12, 12, 12, 0.035);
+      padding: 8px;
+      color: rgba(12, 12, 12, 0.84);
+      cursor: pointer;
+      text-align: left;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .demo-thumb:hover,
+    .demo-thumb:focus-visible {
+      border-color: rgba(12, 12, 12, 0.5);
+      background: rgba(12, 12, 12, 0.07);
+      outline: none;
+    }
+
+    .demo-thumb[aria-pressed="true"] {
+      border-color: var(--ink);
+      border-width: 2px;
+      padding: 7px;
+      background: rgba(12, 12, 12, 0.07);
+      color: var(--ink);
+    }
+
+    .demo-thumb img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #000;
+    }
+
+    #clean-whiteboard .demo-thumb { align-content: start; gap: 6px; }
+    #clean-whiteboard .demo-thumb img { object-fit: cover; }
+    /* Legacy 4:3 posters fill the same 16:9 frame as the current clips. */
+    #clean-whiteboard .demo-video:not(:fullscreen):not(:-webkit-full-screen) video { object-fit: cover; }
+
+    .demo-thumb span {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .demo-sidenote {
+      width: 100%;
+      margin: 24px 0 0;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+
+    .demo-sidenote strong {
+      display: block;
+      margin: 0 0 8px;
+      color: rgba(12, 12, 12, 0.86);
+      font-family: var(--font);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    .demo-sidenote strong:not(:first-child) {
+      margin-top: 18px;
+    }
+
+    .demo-sidenote p {
+      margin: 0;
+      color: rgba(12, 12, 12, 0.74);
+      font-size: 14px;
+      line-height: 1.42;
+    }
+
+    .demo-sidenote ol {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(12, 12, 12, 0.74);
+      font-size: 14px;
+      line-height: 1.42;
+    }
+
+    .demo-sidenote li { padding-left: 2px; }
+
+    .demo-extra { margin-top: 18px; }
+
+    @media (min-width: 1240px) {
+      .demo-sidenote {
+        border-top: 0;
+        border-left: 1px solid var(--line);
+        padding: 0 0 0 18px;
+        position: absolute;
+        top: 10px;
+        left: calc(100% + 56px);
+        width: 264px;
+        margin: 0;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .article-outline { display: none; }
+      .mobile-outline { display: block; }
+
+      .article-body { padding: 46px 20px 76px; }
+      .article-layout { grid-template-columns: 1fr; }
+      .article-shell { width: 100%; }
+
+      .article-title-block { margin-bottom: 54px; }
+      .article-title-block h1 { font-size: clamp(28px, 8vw, 34px); }
+
+
+      .demo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .player-bar { gap: 7px; padding: 28px 10px 10px; }
+      .player-time { font-size: 10px; }
+      .player-toggle, .player-speed { width: 34px; }
+
+      .demo-sidenote {
+        width: 100%;
+        margin: 18px 0 0;
+        border-top: 1px solid rgba(12, 12, 12, 0.14);
+        border-bottom: 1px solid rgba(12, 12, 12, 0.1);
+        border-left: 0;
+        padding: 18px 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+
+    .teaser { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #15191b; color: white; }
+    .teaser video { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .teaser-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5%; text-align: center; background: rgba(0,0,0,.12); text-shadow: 0 2px 20px rgba(0,0,0,.6); pointer-events: none; }
+    .teaser-title strong { font-size: clamp(32px, 6.5vw, 100px); font-weight: 600; line-height: 1.1; }
+    .teaser-title span { max-width: 1100px; margin-top: 24px; font-size: clamp(16px, 3vw, 46px); line-height: 1.2; text-wrap: balance; }
+    .teaser-label { position: absolute; width: 50%; padding: 0 20px; transform: translateY(-50%); text-align: center; font-family: var(--font); font-size: clamp(14px, 3.4vw, 52px); font-weight: 600; line-height: 1.1; color: rgba(255,255,255,.30); text-shadow: none; opacity: 0; pointer-events: none; }
+    .teaser-label.whiteboard { left: 0; top: 25%; }
+    .teaser-label.box { left: 50%; top: 25%; }
+    .teaser-label.drawer { left: 0; top: 75%; }
+    .teaser-label.transport { left: 50%; top: 75%; }
+    .teaser[data-phase="shrinking"] .teaser-label:not(.whiteboard), .teaser[data-phase="grid"] .teaser-label { opacity: 1; }
+    .teaser-toggle { position: absolute; bottom: 12px; right: 12px; padding: 8px 14px; border: 1px solid #ffffff70; border-radius: 4px; background: #0006; color: white; cursor: pointer; font: 14px system-ui, sans-serif; }
+    .teaser-toggle:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .teaser-explore { font-family: var(--font); position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 12px 0; color: rgba(255,255,255,.85); font-size: 13px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 6px #0006; }
+    .teaser-explore::after { content: ""; width: 1px; height: 28px; background: currentColor; }
+    .teaser-explore:hover { color: #fff; }
+    .teaser-explore:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+
+    @media (max-width: 600px) {
+      .teaser-title strong { font-size: clamp(20px, 5.5vw, 32px); }
+      .teaser-title span { margin-top: 6px; font-size: clamp(12px, 2.6vw, 16px); }
+      .teaser-label { padding: 0 6px; }
+      .teaser-toggle { bottom: 4px; right: 4px; padding: 4px 8px; }
+      .teaser-explore { bottom: 6px; gap: 5px; font-size: 10px; }
+      .teaser-explore::after { height: 12px; }
+
+    }
+
+    .overview-map { display: block; width: 100%; height: auto; overflow: visible; }
+    .overview-part { cursor: pointer; outline: none; }
+    .overview-part image { pointer-events: none; filter: url(#overview-separated); }
+    .overview-hit { fill: transparent; pointer-events: fill; }
+    .overview-part:hover image, .overview-part:focus-visible image { filter: url(#overview-hover); }
+    .overview-part.is-selected image { filter: url(#overview-selected); }
+    .media-frame .overview-hint { font-size: 14px; color: var(--muted); text-align: center; }
+    .overview-destination { animation: overview-arrival 2s ease-out; }
+    @keyframes overview-arrival { from { background-color: #797af22b; } to { background-color: transparent; } }
+    @media (prefers-reduced-motion: reduce) { .overview-destination { animation: none; } }
+
+    .overview-explorer { position: relative; }
+    .overview-panel.demo-sidenote { position: static; width: 100%; margin: 24px 0 0; padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    .overview-panel .overview-demo-link { margin-top: 18px; }
+    .overview-demo-link[hidden] { display: none; }
+    .overview-panel h3 { margin: 0 0 18px; font-size: 20px; font-weight: 600; line-height: 1.25; }
+    @media (min-width: 1240px) {
+      .overview-panel.demo-sidenote { position: absolute; left: calc(100% + 40px); top: 8px; width: 264px; margin: 0; padding: 0 0 0 18px; border-top: 0; border-left: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <section class="teaser" data-phase="intro" aria-label="QuadArm-VLA teaser">
+    <video id="teaser-video" muted loop playsinline preload="auto" poster="images/hero-poster.jpg" aria-label="Whiteboard cleaning, mobile box pushing, drawer manipulation, and mobile object transport">
+      <source src="videos/hero/quadarm-hero.mp4" type="video/mp4">
+    </video>
+    <div class="teaser-title" aria-hidden="true"><strong>QuadArm-VLA</strong><span>Shaping Vision-Language-Action Systems For General Quadrupedal Whole-Body Loco-Manipulation</span></div>
+    <span class="teaser-label whiteboard">Clean Whiteboard</span>
+    <span class="teaser-label box">Mobile Box Pushing</span>
+    <span class="teaser-label drawer">Drawer Manipulation</span>
+    <span class="teaser-label transport">Mobile Object Transport</span>
+    <button class="teaser-toggle" type="button" aria-controls="teaser-video">Play teaser</button>
+    <a class="teaser-explore" href="#title">Scroll to explore</a>
+  </section>
+  <div class="article-body">
+    <div class="article-layout">
+      <aside class="article-outline" aria-label="Table of contents">
+        <nav>
+          <a href="#title">QuadArm-VLA</a>
+          <a href="#overview">Overview</a>
+          <a href="#coordination-training">Coordination Discovery</a>
+          <a href="#whole-body-teleoperation">Whole-Body Teleoperation</a>
+          <a href="#real-world-demos">Real-World Demos</a>
+          <a href="#mobile-pick-and-place" data-level="2">1. Mobile Pick-and-Place</a>
+          <a href="#push-box" data-level="2">2. Mobile Box Pushing</a>
+          <a href="#open-drawer" data-level="2">3. Drawer Manipulation</a>
+          <a href="#carry-cube" data-level="2">4. Mobile Object Transport</a>
+          <a href="#clean-whiteboard" data-level="2">5. Clean Whiteboard</a>
+        </nav>
+      </aside>
+
+      <main class="article-shell">
+        <details class="mobile-outline">
+          <summary>Contents</summary>
+          <nav>
+          <a href="#title">QuadArm-VLA</a>
+          <a href="#overview">Overview</a>
+          <a href="#coordination-training">Coordination Discovery</a>
+          <a href="#whole-body-teleoperation">Whole-Body Teleoperation</a>
+          <a href="#real-world-demos">Real-World Demos</a>
+          <a href="#mobile-pick-and-place" data-level="2">1. Mobile Pick-and-Place</a>
+          <a href="#push-box" data-level="2">2. Mobile Box Pushing</a>
+          <a href="#open-drawer" data-level="2">3. Drawer Manipulation</a>
+          <a href="#carry-cube" data-level="2">4. Mobile Object Transport</a>
+          <a href="#clean-whiteboard" data-level="2">5. Clean Whiteboard</a>
+        </nav>
+        </details>
+
+        <header class="article-title-block" id="title">
+          <h1><span class="project-name">QuadArm-VLA:</span> Shaping Vision-Language-Action Systems for General Quadrupedal Whole-Body Loco-Manipulation</h1>
+          <p class="article-authors">
+            <span>Zhiming Xu<sup>1,3,4,*,‡</sup></span>,
+            <span>Xu Li<sup>2,3,4,*,‡</sup></span>,
+            <span>Yi Zou<sup>3</sup></span>,
+            <span>Lei Zhao<sup>3</sup></span>,
+            <span>Jiawei He<sup>3,4,†</sup></span>
+          </p>
+          <p class="affiliations">
+            <span><sup>1</sup> Carnegie Mellon University</span>
+            <span><sup>2</sup> Beijing University of Posts and Telecommunications</span>
+            <span><sup>3</sup> XYZ Embodied AI</span>
+            <span><sup>4</sup> Beijing Academy of Artificial Intelligence (BAAI)</span>
+          </p>
+          <p class="author-notes">* Equal contribution &nbsp; † Project lead<br>‡ Work done during an internship at XYZ Embodied AI and BAAI</p>
+          <div class="publication-links" aria-label="Publication resources">
+            <a class="publication-link publication-link-primary" href="papers/QuadArm-VLA-Technical-Report.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">&nbsp;↗</span></a>
+            <span class="publication-link" role="link" aria-disabled="true">arXiv · Coming soon</span>
+          </div>
+        </header>
+
+        <section id="overview">
+          <h2>Overview</h2>
+          <div class="overview-explorer">
+          <figure class="media-frame">
+            <svg class="overview-map" viewBox="150 0 1840 960" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Explore the seven parts of QuadArm-VLA"><defs><filter id="overview-separated" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="1000"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="4" result="closedOuter"/><feMorphology in="closedOuter" operator="erode" radius="4" result="closed"/><feMorphology in="closed" operator="erode" radius="14" result="inset"/><feComposite in="SourceGraphic" in2="inset" operator="in" result="picture"/></filter><filter id="overview-hover" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="1000"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="4" result="closedOuter"/><feMorphology in="closedOuter" operator="erode" radius="4" result="closed"/><feMorphology in="closed" operator="erode" radius="14" result="inset"/><feComposite in="SourceGraphic" in2="inset" operator="in" result="picture"/><feMorphology in="inset" operator="erode" radius="10" result="inner"/><feComposite in="inset" in2="inner" operator="out" result="ring"/><feFlood flood-color="#a6aaff"/><feComposite in2="ring" operator="in" result="border"/><feGaussianBlur in="border" stdDeviation="4" result="glow"/><feMerge><feMergeNode in="picture"/><feMergeNode in="glow"/><feMergeNode in="border"/></feMerge></filter><filter id="overview-selected" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="1000"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="4" result="closedOuter"/><feMorphology in="closedOuter" operator="erode" radius="4" result="closed"/><feMorphology in="closed" operator="erode" radius="14" result="inset"/><feComposite in="SourceGraphic" in2="inset" operator="in" result="picture"/><feMorphology in="inset" operator="erode" radius="10" result="inner"/><feComposite in="inset" in2="inner" operator="out" result="ring"/><feFlood flood-color="#c7caff"/><feComposite in2="ring" operator="in" result="border"/><feGaussianBlur in="border" stdDeviation="4" result="glow"/><feMerge><feMergeNode in="picture"/><feMergeNode in="glow"/><feMergeNode in="border"/></feMerge></filter></defs>
+<a class="overview-part" href="#coordination-training" aria-label="Explore Whole-body controller training" transform="translate(155.975 176.588) scale(.975)"><title>Whole-body controller training</title><image href="images/overview/whole_body_training.png" width="318" height="607"/><path class="overview-hit" d="M0,0 L0,606 L317,606.5 L317.5,606 L317.5,0.5 Z"/></a>
+<a class="overview-part" href="#mobile-pick-and-place" aria-label="Explore Mobile pick-and-place" transform="translate(171.238 15.6687) scale(.975)"><title>Mobile pick-and-place</title><image href="images/overview/mobile_pick_and_place.png" width="899" height="453.5"/><path class="overview-hit" d="M0,0 L0,165.5 L307,175 L306.5,175.5 L306.5,452 L307,452.5 L727,453 L727.5,452.5 L727.5,176 L727,175.5 L898,166 L898,0.5 Z"/></a>
+<a class="overview-part" href="#open-drawer" aria-label="Explore Drawer manipulation" transform="translate(168.238 483.15) scale(.975)"><title>Drawer manipulation</title><image href="images/overview/drawer_manipulation.png" width="899" height="452"/><path class="overview-hit" d="M307,0 L306.5,0.5 L306.5,277 L307,277.5 L0,285 L0,450.5 L898,451 L898,285.5 L727,278 L727.5,277.5 L727.5,1 L727,0.5 Z"/></a>
+<a class="overview-part" href="#clean-whiteboard" aria-label="Explore Clean whiteboard" transform="translate(904.901 189.122) scale(.975)"><title>Clean whiteboard</title><image href="images/overview/clean_whiteboard.png" width="312" height="569.5"/><path class="overview-hit" d="M0,0 L0,568 L310,568.5 L310.5,568 L310.5,0.5 Z"/></a>
+<a class="overview-part" href="#push-box" aria-label="Explore Mobile box pushing" transform="translate(1077.24 15.675) scale(.975)"><title>Mobile box pushing</title><image href="images/overview/mobile_box_pushing.png" width="899" height="454"/><path class="overview-hit" d="M0,0 L0,165.5 L170,175 L169.5,175.5 L169.5,452 L170,452.5 L590,453 L590.5,452.5 L590.5,176 L590,175.5 L898,166 L898,0.5 Z"/></a>
+<a class="overview-part" href="#carry-cube" aria-label="Explore Mobile object transport" transform="translate(1077.24 483.15) scale(.975)"><title>Mobile object transport</title><image href="images/overview/mobile_object_transport.png" width="899" height="452"/><path class="overview-hit" d="M170,0 L169.5,0.5 L169.5,277 L170,277.5 L0,285 L0,450.5 L898,451 L898,285.5 L590,278 L590.5,277.5 L590.5,1 L590,0.5 Z"/></a>
+<a class="overview-part" href="#whole-body-teleoperation" aria-label="Explore Whole-body teleoperation" transform="translate(1660.74 181.338) scale(.975)"><title>Whole-body teleoperation</title><image href="images/overview/whole_body_teleoperation.png" width="299" height="587"/><path class="overview-hit" d="M0,0 L0,586 L298,586.5 L298.5,586 L298.5,504.5 L298,504 L298,502.5 L298.5,502 L298.5,420.5 L298,420 L298,418.5 L298.5,418 L298.5,336.5 L298,336 L298,334.5 L298.5,334 L298.5,252.5 L298,252 L298,250.5 L298.5,250 L298.5,168.5 L298,168 L298,166.5 L298.5,166 L298.5,84.5 L298,84 L298,82.5 L298.5,82 L298.5,0.5 Z"/></a>
+</svg>
+            <figcaption class="overview-hint">Select a block to read its explanation and explore the demonstration.</figcaption>
+          </figure>
+          <aside class="overview-panel demo-sidenote" aria-label="Selected overview block">
+            <div id="overview-description" aria-live="polite" aria-atomic="true"><strong>Select a block</strong><p>Explore the training process, teleoperation, or one of the five manipulation tasks.</p></div>
+            <a class="publication-link overview-demo-link" hidden>View demonstration</a>
+          </aside>
+          </div>
+          <p>QuadArm-VLA enables language-conditioned whole-body manipulation on a Unitree Go2 with an ARX X5 arm by separating coordination discovery from precise execution. We learn arm-body coordination in simulation, collect demonstrations through whole-body teleoperation, and adapt a pretrained VLA to a structured action interface executed by a decoupled controller. A single multi-task policy achieves 91% average task progress across five real-world manipulation tasks.</p>
+        </section>
+
+        <section class="feature-section" id="coordination-training">
+          <h2>Discovering Whole-Body Coordination Through Massive Parallel Training</h2>
+          <div class="demo-video">
+            <video muted loop playsinline preload="none" controls poster="images/demos/training/coordination.jpg" aria-label="Whole-body coordination in parallel simulation">
+              <source data-src="videos/training/coordination.mp4" type="video/mp4">
+            </video>
+          </div>
+        </section>
+
+        <section class="feature-section" id="whole-body-teleoperation">
+          <h2>Real-World Whole-Body Teleoperation</h2>
+          <div class="demo-video">
+            <video muted loop playsinline preload="none" controls poster="images/demos/teleoperation/whole-body.jpg" aria-label="Real-world whole-body teleoperation demonstration">
+              <source data-src="videos/teleoperation/whole-body.mp4" type="video/mp4">
+            </video>
+          </div>
+        </section>
+
+        <section id="real-world-demos">
+          <h2>Real-World Demos</h2>
+          <p class="section-intro">Language-conditioned manipulation across five tasks. Select a thumbnail to explore each rollout.</p>
+
+          <article class="demo-case" id="mobile-pick-and-place">
+            <h3 class="article-kicker">Task 1: Mobile Pick-and-Place</h3>
+            <div class="demo-section">
+              <div class="demo-video">
+                <video muted loop playsinline preload="none" controls poster="images/demos/mobile-pick-and-place/locomanipulation01.jpg">
+                  <source data-src="videos/mobile-pick-and-place/locomanipulation01.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-gallery" role="group" aria-label="Mobile Pick-and-Place rollouts">
+                <button class="demo-thumb" type="button" aria-pressed="true" data-src="videos/mobile-pick-and-place/locomanipulation01.mp4" data-poster="images/demos/mobile-pick-and-place/locomanipulation01.jpg">
+                  <img src="images/demos/mobile-pick-and-place/locomanipulation01.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 1</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/mobile-pick-and-place/locomanipulation02.mp4" data-poster="images/demos/mobile-pick-and-place/locomanipulation02.jpg">
+                  <img src="images/demos/mobile-pick-and-place/locomanipulation02.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 2</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/mobile-pick-and-place/locomanipulation03.mp4" data-poster="images/demos/mobile-pick-and-place/locomanipulation03.jpg" data-extra-title="Robustness Test" data-extra-body="The bottle is perturbed during the pick-and-place sequence.">
+                  <img src="images/demos/mobile-pick-and-place/locomanipulation03.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Robustness Test</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/mobile-pick-and-place/locomanipulation04.mp4" data-poster="images/demos/mobile-pick-and-place/locomanipulation04.jpg" data-extra-title="Instruction Following" data-extra-body="The model is instructed to pick up the bottle among several other objects.">
+                  <img src="images/demos/mobile-pick-and-place/locomanipulation04.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Instruction Following</span>
+                </button>
+              </div>
+              <aside class="demo-sidenote">
+                <strong>Task prompt</strong>
+                <p>“Walk up to the bottle and basket, pick up the bottle from the ground, and put it into the basket.”</p>
+                <strong>Completion Criteria</strong>
+                <ol>
+                  <li>Stop at a suitable position for manipulating the bottle.</li>
+                  <li>Successfully grasp the bottle with the gripper.</li>
+                  <li>Place the bottle into the basket.</li>
+                </ol>
+                <div class="demo-extra" hidden>
+                  <strong></strong>
+                  <p></p>
+                </div>
+              </aside>
+            </div>
+          </article>
+
+          <article class="demo-case" id="push-box">
+            <h3 class="article-kicker">Task 2: Mobile Box Pushing</h3>
+            <div class="demo-section">
+              <div class="demo-video">
+                <video muted loop playsinline preload="none" controls poster="images/demos/push-box/box01.jpg">
+                  <source data-src="videos/push-box/box01.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-gallery" role="group" aria-label="Mobile Box Pushing rollouts">
+                <button class="demo-thumb" type="button" aria-pressed="true" data-src="videos/push-box/box01.mp4" data-poster="images/demos/push-box/box01.jpg">
+                  <img src="images/demos/push-box/box01.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 1</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/push-box/box02.mp4" data-poster="images/demos/push-box/box02.jpg">
+                  <img src="images/demos/push-box/box02.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 2</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/push-box/box03.mp4" data-poster="images/demos/push-box/box03.jpg">
+                  <img src="images/demos/push-box/box03.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 3</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/push-box/box04.mp4" data-poster="images/demos/push-box/box04.jpg">
+                  <img src="images/demos/push-box/box04.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 4</span>
+                </button>
+              </div>
+              <aside class="demo-sidenote">
+                <strong>Task prompt</strong>
+                <p>“Clear the corridor by pushing the box behind the obstacle.”</p>
+                <strong>Completion Criteria</strong>
+                <ol>
+                  <li>Stop at a suitable position for manipulating the box.</li>
+                  <li>Position the gripper at an appropriate height for pushing.</li>
+                  <li>Correctly push the box away.</li>
+                  <li>Correctly push the box laterally to clear the passage.</li>
+                </ol>
+              </aside>
+            </div>
+          </article>
+
+          <article class="demo-case" id="open-drawer">
+            <h3 class="article-kicker">Task 3: Drawer Manipulation</h3>
+            <div class="demo-section">
+              <div class="demo-video">
+                <video muted loop playsinline preload="none" controls poster="images/demos/open-drawer/drawer01.jpg">
+                  <source data-src="videos/open-drawer/drawer01.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-gallery" role="group" aria-label="Drawer Manipulation rollouts">
+                <button class="demo-thumb" type="button" aria-pressed="true" data-src="videos/open-drawer/drawer01.mp4" data-poster="images/demos/open-drawer/drawer01.jpg">
+                  <img src="images/demos/open-drawer/drawer01.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 1</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/open-drawer/drawer02.mp4" data-poster="images/demos/open-drawer/drawer02.jpg">
+                  <img src="images/demos/open-drawer/drawer02.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 2</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/open-drawer/drawer03.mp4" data-poster="images/demos/open-drawer/drawer03.jpg">
+                  <img src="images/demos/open-drawer/drawer03.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 3</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/open-drawer/drawer04.mp4" data-poster="images/demos/open-drawer/drawer04.jpg">
+                  <img src="images/demos/open-drawer/drawer04.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 4</span>
+                </button>
+              </div>
+              <aside class="demo-sidenote">
+                <strong>Task prompt</strong>
+                <p>“Open the top drawer, pick up the bottle from the ground, put it into the drawer, then close the drawer.”</p>
+                <strong>Completion Criteria</strong>
+                <ol>
+                  <li>Successfully grasp the round drawer handle.</li>
+                  <li>Open the drawer.</li>
+                  <li>Successfully grasp the bottle.</li>
+                  <li>Place the bottle inside the drawer.</li>
+                  <li>Close the drawer.</li>
+                </ol>
+              </aside>
+            </div>
+          </article>
+
+          <article class="demo-case" id="carry-cube">
+            <h3 class="article-kicker">Task 4: Mobile Object Transport</h3>
+            <div class="demo-section">
+              <div class="demo-video">
+                <video muted loop playsinline preload="none" controls poster="images/demos/carry-cube/cube01.jpg">
+                  <source data-src="videos/carry-cube/cube01.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-gallery" role="group" aria-label="Mobile Object Transport rollouts">
+                <button class="demo-thumb" type="button" aria-pressed="true" data-src="videos/carry-cube/cube01.mp4" data-poster="images/demos/carry-cube/cube01.jpg">
+                  <img src="images/demos/carry-cube/cube01.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 1</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/carry-cube/cube02.mp4" data-poster="images/demos/carry-cube/cube02.jpg">
+                  <img src="images/demos/carry-cube/cube02.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 2</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/carry-cube/cube03.mp4" data-poster="images/demos/carry-cube/cube03.jpg">
+                  <img src="images/demos/carry-cube/cube03.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Random Init 3</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/carry-cube/cube04.mp4" data-poster="images/demos/carry-cube/cube04.jpg" data-extra-title="Generalization Test" data-extra-body="The cube is replaced with a deformable apple toy. Task prompt changes accordingly.">
+                  <img src="images/demos/carry-cube/cube04.jpg" alt="" loading="lazy" width="1920" height="1080">
+                  <span>Generalization</span>
+                </button>
+              </div>
+              <aside class="demo-sidenote">
+                <strong>Task prompt</strong>
+                <p>“Pick up the cube from the ground, carry it forward, and put it into the basket.”</p>
+                <strong>Completion Criteria</strong>
+                <ol>
+                  <li>Grasp the cube from the ground.</li>
+                  <li>Carry the cube forward without dropping it.</li>
+                  <li>Place the cube into the basket.</li>
+                </ol>
+                <div class="demo-extra" hidden>
+                  <strong></strong>
+                  <p></p>
+                </div>
+              </aside>
+            </div>
+          </article>
+
+          <article class="demo-case" id="clean-whiteboard">
+            <h3 class="article-kicker">Task 5: Clean Whiteboard</h3>
+            <div class="demo-section">
+              <div class="demo-video">
+                <video muted loop playsinline preload="none" controls poster="images/demos/clean-whiteboard/whiteboard04.jpg" aria-label="Clean Whiteboard rollout">
+                  <source data-src="videos/clean-whiteboard/whiteboard04.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-gallery" role="group" aria-label="Clean Whiteboard rollouts">
+                <button class="demo-thumb" type="button" aria-pressed="true" data-src="videos/clean-whiteboard/whiteboard04.mp4" data-poster="images/demos/clean-whiteboard/whiteboard04.jpg">
+                  <img src="images/demos/clean-whiteboard/whiteboard04.jpg" alt="" loading="lazy" width="1440" height="1080">
+                  <span>Rollout 1</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/clean-whiteboard/whiteboard01.mp4" data-poster="images/demos/clean-whiteboard/whiteboard01.jpg">
+                  <img src="images/demos/clean-whiteboard/whiteboard01.jpg" alt="" loading="lazy" width="1440" height="1080">
+                  <span>Rollout 2</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/clean-whiteboard/whiteboard02.mp4" data-poster="images/demos/clean-whiteboard/whiteboard02.jpg">
+                  <img src="images/demos/clean-whiteboard/whiteboard02.jpg" alt="" loading="lazy" width="1440" height="1080">
+                  <span>Rollout 3</span>
+                </button>
+                <button class="demo-thumb" type="button" aria-pressed="false" data-src="videos/clean-whiteboard/whiteboard05.mp4" data-poster="images/demos/clean-whiteboard/whiteboard05.jpg" data-extra-title="Robustness Test — Additional Lighting" data-extra-body="An additional fill light changes the illumination during whiteboard cleaning.">
+                  <img src="images/demos/clean-whiteboard/whiteboard05.jpg" alt="" loading="lazy" width="1440" height="1080">
+                  <span title="Robustness Test — Additional Lighting">Additional Lighting</span>
+                </button>
+              </div>
+              <aside class="demo-sidenote">
+                <strong>Task prompt</strong>
+                <p>“Pick up the wiper and erase the letters written on the whiteboard.”</p>
+                <strong>Completion Criteria</strong>
+                <ol>
+                  <li>Pick up the wiper.</li>
+                  <li>Begin wiping, erasing less than 40% of the letters.</li>
+                  <li>Erase at least 40% of the letters.</li>
+                  <li>Erase at least 70% of the letters.</li>
+                  <li>Erase all of the letters.</li>
+                  <li>Return the wiper to the table.</li>
+                </ol>
+                <div class="demo-extra" aria-live="polite" hidden>
+                  <strong></strong>
+                  <p></p>
+                </div>
+              </aside>
+            </div>
+          </article>
+        </section>
+
+        <footer class="article-footer">QuadArm-VLA · <a href="papers/QuadArm-VLA-Technical-Report.pdf">Technical Report</a><br>Website design inspired by <a href="https://lecar-lab.github.io/BFM-Zero/">BFM-Zero</a>, <a href="https://umi-on-legs.github.io/">UMI on Legs</a>, and <a href="https://research.nvidia.com/labs/gear/enpire/">ENPIRE</a>.</footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // The supplied 32-second film includes the shrink animation (10.5–12.5s).
+    // Drive overlays from media time so buffering, seeking, and looping stay aligned.
+    const teaser = document.querySelector('.teaser');
+    const teaserVideo = document.getElementById('teaser-video');
+    const teaserToggle = teaser.querySelector('button');
+    let teaserWantsPlayback = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let teaserVisible = true;
+    function updateTeaser(time = teaserVideo.currentTime) {
+      teaser.dataset.phase = time < 10.5 ? 'intro' : time < 12.5 ? 'shrinking' : 'grid';
+    }
+    function syncTeaser() {
+      if (teaserWantsPlayback && teaserVisible && !document.hidden) {
+        teaserVideo.play().catch(() => { teaserToggle.textContent = 'Play teaser'; });
+      } else teaserVideo.pause();
+    }
+    teaserToggle.addEventListener('click', () => {
+      teaserWantsPlayback = teaserVideo.paused;
+      syncTeaser();
+    });
+    teaserVideo.addEventListener('play', () => { teaserToggle.textContent = 'Pause teaser'; });
+    teaserVideo.addEventListener('pause', () => { teaserToggle.textContent = 'Play teaser'; });
+    teaserVideo.addEventListener('timeupdate', () => updateTeaser());
+    teaserVideo.addEventListener('seeked', () => updateTeaser());
+    if ('requestVideoFrameCallback' in teaserVideo) {
+      const frame = (_, metadata) => {
+        updateTeaser(metadata.mediaTime);
+        teaserVideo.requestVideoFrameCallback(frame);
+      };
+      teaserVideo.requestVideoFrameCallback(frame);
+    }
+    new IntersectionObserver(([entry]) => {
+      teaserVisible = entry.isIntersecting;
+      syncTeaser();
+    }).observe(teaser);
+    document.addEventListener('visibilitychange', syncTeaser);
+    const overviewDescription = document.getElementById('overview-description');
+    const overviewDemoLink = document.querySelector('.overview-demo-link');
+    const overviewExplanations = {
+      'coordination-training': 'Whole-body coordination is learned in massively parallel simulation, shaping a controller interface that coordinates the quadruped’s locomotion and arm manipulation.',
+      'whole-body-teleoperation': 'Whole-body teleoperation collects real-world demonstrations through the learned controller interface. These demonstrations are used to adapt the vision-language-action model for quadrupedal manipulation.'
+    };
+    document.querySelectorAll('.overview-part').forEach((link) => {
+      link.setAttribute('role', 'button');
+      link.setAttribute('aria-pressed', 'false');
+      link.setAttribute('aria-controls', 'overview-description');
+      link.addEventListener('keydown', (event) => {
+        if (event.key === ' ') { event.preventDefault(); link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+      });
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const hash = link.getAttribute('href');
+        const destination = document.querySelector(hash);
+        document.querySelectorAll('.overview-part').forEach((part) => {
+          part.classList.toggle('is-selected', part === link);
+          part.setAttribute('aria-pressed', String(part === link));
+        });
+        overviewDescription.replaceChildren();
+        const heading = document.createElement('h3');
+        heading.textContent = link.querySelector('title').textContent;
+        overviewDescription.append(heading);
+        const notes = destination.querySelector('.demo-sidenote');
+        if (notes) {
+          [...notes.children].filter((child) => !child.classList.contains('demo-extra')).forEach((child) => overviewDescription.append(child.cloneNode(true)));
+        } else {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = overviewExplanations[hash.slice(1)];
+          overviewDescription.append(paragraph);
+        }
+        overviewDemoLink.href = hash;
+        overviewDemoLink.hidden = false;
+      });
+    });
+    overviewDemoLink.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const hash = overviewDemoLink.getAttribute('href');
+      const destination = document.querySelector(hash);
+      history.pushState(null, '', hash);
+      destination.setAttribute('tabindex', '-1');
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    });
+    const players = new Map();
+    const speedRates = [1, 2, 4];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const playIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.2 2.4v11.2L13.6 8z" fill="currentColor"/></svg>';
+    const pauseIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" fill="currentColor"/></svg>';
+    const fullscreenIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6.2V2.5H6.2M9.8 2.5h3.7V6.2M13.5 9.8v3.7H9.8M6.2 13.5H2.5V9.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) return '0:00';
+      const whole = Math.floor(seconds);
+      return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+    }
+
+    function loadVideo(video) {
+      const source = video.querySelector('source');
+      if (source.hasAttribute('src')) return;
+      source.src = source.dataset.src;
+      video.load();
+    }
+
+    async function playVideo(video) {
+      const state = players.get(video);
+      loadVideo(video);
+      try {
+        await video.play();
+      } catch (error) {
+        // A source change or viewport pause can cancel an outstanding play request.
+        if (error.name === 'AbortError') return;
+        if (error.name === 'NotAllowedError') {
+          state.wantsPlayback = false;
+          state.status.textContent = 'Press play to start the video.';
+        } else {
+          state.status.textContent = 'This video could not be played. Please reload the page.';
+        }
+        state.status.hidden = false;
+      }
+    }
+
+    function syncPlayback(video) {
+      const state = players.get(video);
+      if (state.visible && state.wantsPlayback && !document.hidden) {
+        if (video.paused) void playVideo(video);
+      } else {
+        video.pause();
+      }
+    }
+
+    document.querySelectorAll('.demo-video').forEach((wrap, index) => {
+      const video = wrap.querySelector('video');
+      video.id = 'demo-player-' + index;
+      video.controls = false;
+      if (!video.hasAttribute('aria-label')) {
+        video.setAttribute('aria-label', wrap.closest('.demo-case').querySelector('h3').textContent + ' rollout');
+      }
+      wrap.insertAdjacentHTML('beforeend',
+        '<button class="player-fs" type="button" aria-label="Enter fullscreen">' + fullscreenIcon + '</button>' +
+        '<div class="player-bar">' +
+          '<button class="player-toggle" type="button" aria-label="Play">' + playIcon + '</button>' +
+          '<button class="player-speed" type="button" aria-label="Playback speed 1x. Click to cycle.">1x</button>' +
+          '<input class="player-progress" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video" aria-valuetext="0:00">' +
+          '<span class="player-time" aria-hidden="true">0:00 / 0:00</span>' +
+        '</div><div class="player-status" role="status" hidden></div>'
+      );
+      const toggle = wrap.querySelector('.player-toggle');
+      const speed = wrap.querySelector('.player-speed');
+      const fullscreen = wrap.querySelector('.player-fs');
+      const progress = wrap.querySelector('.player-progress');
+      const time = wrap.querySelector('.player-time');
+      const status = wrap.querySelector('.player-status');
+      const defaultRate = wrap.closest('#clean-whiteboard') ? 2 : 1;
+      const state = { visible: false, wantsPlayback: !reducedMotion.matches, rate: defaultRate, status };
+      video.playbackRate = defaultRate;
+      speed.textContent = defaultRate + 'x';
+      speed.setAttribute('aria-label', 'Playback speed ' + defaultRate + 'x. Click to cycle.');
+      players.set(video, state);
+      toggle.setAttribute('aria-controls', video.id);
+      progress.setAttribute('aria-controls', video.id);
+
+      function updateProgress() {
+        const duration = Number.isFinite(video.duration) ? video.duration : 0;
+        progress.value = duration ? (video.currentTime / duration) * 100 : 0;
+        progress.disabled = duration === 0;
+        progress.setAttribute('aria-valuetext', formatTime(video.currentTime) + ' of ' + formatTime(duration));
+        time.textContent = formatTime(video.currentTime) + ' / ' + formatTime(duration);
+      }
+
+      toggle.addEventListener('click', () => {
+        state.wantsPlayback = video.paused;
+        syncPlayback(video);
+      });
+      speed.addEventListener('click', () => {
+        state.rate = speedRates[(speedRates.indexOf(state.rate) + 1) % speedRates.length];
+        video.playbackRate = state.rate;
+        speed.textContent = state.rate + 'x';
+        speed.setAttribute('aria-label', 'Playback speed ' + state.rate + 'x. Click to cycle.');
+      });
+      progress.addEventListener('input', () => {
+        if (Number.isFinite(video.duration)) video.currentTime = Number(progress.value) / 100 * video.duration;
+        updateProgress();
+      });
+      fullscreen.addEventListener('click', async () => {
+        if (document.fullscreenElement === wrap) await document.exitFullscreen();
+        else if (wrap.requestFullscreen) await wrap.requestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fullscreen.setAttribute('aria-label', document.fullscreenElement === wrap ? 'Exit fullscreen' : 'Enter fullscreen');
+      });
+      video.addEventListener('play', () => {
+        toggle.innerHTML = pauseIcon;
+        toggle.setAttribute('aria-label', 'Pause');
+        status.hidden = true;
+      });
+      video.addEventListener('pause', () => {
+        toggle.innerHTML = playIcon;
+        toggle.setAttribute('aria-label', 'Play');
+      });
+      video.addEventListener('loadedmetadata', () => {
+        video.playbackRate = state.rate;
+        updateProgress();
+      });
+      video.addEventListener('emptied', updateProgress);
+      video.addEventListener('timeupdate', updateProgress);
+      video.addEventListener('durationchange', updateProgress);
+      video.addEventListener('error', () => {
+        status.textContent = 'This video could not be loaded. Please reload the page.';
+        status.hidden = false;
+      });
+      updateProgress();
+    });
+
+    // Loading and automatic playback are tied to the visible portion of each player.
+    const playbackObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target.querySelector('video');
+        const state = players.get(video);
+        state.visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+        if (state.visible) loadVideo(video);
+        syncPlayback(video);
+      });
+    }, { threshold: [0, 0.25] });
+    document.querySelectorAll('.demo-video').forEach((wrap) => playbackObserver.observe(wrap));
+    document.addEventListener('visibilitychange', () => players.forEach((_, video) => syncPlayback(video)));
+
+    document.querySelectorAll('.demo-case').forEach((demoCase) => {
+      const video = demoCase.querySelector('video');
+      const source = video.querySelector('source');
+      const buttons = [...demoCase.querySelectorAll('.demo-thumb')];
+      buttons.forEach((thumb) => {
+        thumb.setAttribute('aria-controls', video.id);
+        thumb.addEventListener('click', () => {
+          buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === thumb)));
+          const extra = demoCase.querySelector('.demo-extra');
+          if (extra) {
+            extra.hidden = !thumb.dataset.extraTitle;
+            extra.querySelector('strong').textContent = thumb.dataset.extraTitle || '';
+            extra.querySelector('p').textContent = thumb.dataset.extraBody || '';
+          }
+          if (source.dataset.src === thumb.dataset.src) return;
+          video.pause();
+          source.dataset.src = thumb.dataset.src;
+          source.src = thumb.dataset.src;
+          video.poster = thumb.dataset.poster;
+          video.setAttribute('aria-label', demoCase.querySelector('h3').textContent + ' — ' + thumb.textContent.trim());
+          const state = players.get(video);
+          state.wantsPlayback = true;
+          state.status.hidden = true;
+          video.load();
+          syncPlayback(video);
+        });
+      });
+    });
+
+    const outlineLinks = [...document.querySelectorAll('.article-outline a, .mobile-outline a')];
+    const sectionIds = [...new Set(outlineLinks.map((link) => link.hash.slice(1)))];
+    function syncOutline() {
+      let activeId = sectionIds[0];
+      sectionIds.forEach((id) => {
+        if (document.getElementById(id).getBoundingClientRect().top <= 100) activeId = id;
+      });
+      outlineLinks.forEach((link) => {
+        if (link.hash === '#' + activeId) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    let outlineScheduled = false;
+    window.addEventListener('scroll', () => {
+      if (outlineScheduled) return;
+      outlineScheduled = true;
+      requestAnimationFrame(() => {
+        syncOutline();
+        outlineScheduled = false;
+      });
+    }, { passive: true });
+    window.addEventListener('resize', syncOutline);
+    window.addEventListener('hashchange', syncOutline);
+    syncOutline();
+
+  </script>
+</body>
+</html>
